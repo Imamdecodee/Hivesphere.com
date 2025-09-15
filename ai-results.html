@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hivesphere - AI Matching Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-light: #93C5FD;
+            --secondary: #64748B;
+            --light: #F8FAFC;
+            --dark: #1E293B;
+        }
+        
+        body {
+            background-color: #F1F5F9;
+            color: var(--dark);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: none;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .influencer-card {
+            transition: all 0.3s ease;
+        }
+        
+        .influencer-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .top-match {
+            border: 2px solid var(--primary);
+        }
+        
+        .top-match-badge {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .match-score {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+        
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-light);
+        }
+        
+        .stat {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--secondary);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1D4ED8;
+            border-color: #1D4ED8;
+        }
+        
+        .btn-outline-primary {
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .filter-btn {
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .card-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-hive me-2"></i>Hivesphere
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="ai-results.html">Campaigns</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Influencers</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Analytics</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-outline-primary" href="#">Log In</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">AI Matching Results</h2>
+            <span class="text-muted">24 influencers matched</span>
+        </div>
+        
+        <!-- Filters -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <button class="btn btn-outline-secondary filter-btn active">All</button>
+            <button class="btn btn-outline-secondary filter-btn">Top matches</button>
+            <button class="btn btn-outline-secondary filter-btn">Micro-influencers</button>
+            <button class="btn btn-outline-secondary filter-btn">Macro-influencers</button>
+            <button class="btn btn-outline-secondary filter-btn">Budget fit</button>
+        </div>
+        
+        <!-- Results Grid -->
+        <div class="row g-4">
+            <!-- Top Match Card -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card influencer-card top-match">
+                    <div class="top-match-badge">TOP MATCH</div>
+                    <div class="card-body position-relative">
+                        <div class="match-score">94%</div>
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Profile" class="avatar me-3">
+                            <div>
+                                <h5 class="mb-0">Jessica Chen</h5>
+                                <p class="text-muted mb-0">@jessicachen</p>
+                                <span class="badge bg-primary-light text-primary">Lifestyle & Fashion</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">128K</div>
+                                    <div class="stat-label">Followers</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">7.8%</div>
+                                    <div class="stat-label">Engagement</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">$2,500</div>
+                                    <div class="stat-label">Budget Fit</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">4.9</div>
+                                    <div class="stat-label">Rating</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary w-50">View Profile</button>
+                            <button class="btn btn-primary w-50" onclick="window.location.href='payment.html'">Select</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Regular Card 1 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card influencer-card">
+                    <div class="card-body position-relative">
+                        <div class="match-score">88%</div>
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Profile" class="avatar me-3">
+                            <div>
+                                <h5 class="mb-0">Marcus Johnson</h5>
+                                <p class="text-muted mb-0">@marcusj</p>
+                                <span class="badge bg-primary-light text-primary">Travel & Adventure</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">89K</div>
+                                    <div class="stat-label">Followers</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">8.2%</div>
+                                    <div class="stat-label">Engagement</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">$1,800</div>
+                                    <div class="stat-label">Budget Fit</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">4.7</div>
+                                    <div class="stat-label">Rating</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary w-50">View Profile</button>
+                            <button class="btn btn-primary w-50" onclick="window.location.href='payment.html'">Select</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Regular Card 2 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card influencer-card">
+                    <div class="card-body position-relative">
+                        <div class="match-score">82%</div>
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Profile" class="avatar me-3">
+                            <div>
+                                <h5 class="mb-0">Sophia Williams</h5>
+                                <p class="text-muted mb-0">@sophiaw</p>
+                                <span class="badge bg-primary-light text-primary">Beauty & Wellness</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">214K</div>
+                                    <div class="stat-label">Followers</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">6.5%</div>
+                                    <div class="stat-label">Engagement</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">$3,200</div>
+                                    <div class="stat-label">Budget Fit</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-value">4.8</div>
+                                    <div class="stat-label">Rating</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary w-50">View Profile</button>
+                            <button class="btn btn-primary w-50" onclick="window.location.href='payment.html'">Select</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Filter button functionality
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
